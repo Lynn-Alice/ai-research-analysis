@@ -6,6 +6,7 @@ DATA_CACHE = BASE_DIR / "data" / "cache"
 DATA_PROCESSED = BASE_DIR / "data" / "processed"
 HISTORY_CSV = DATA_CACHE / "history.csv"
 COUNTS_CSV = DATA_CACHE / "counts.csv"
+SAMPLES_CSV = DATA_CACHE / "samples.csv"
 FIGURES_DIR = BASE_DIR / "outputs" / "figures"
 
 # arXiv 接口与请求规则

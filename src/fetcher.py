@@ -176,3 +176,32 @@ def update_counts(categories, years):
     return (pd.DataFrame(rows)
               .sort_values(["category", "year"])
               .reset_index(drop=True))
+
+
+def collect_samples(categories, years, per_query=150):
+    """为分类模型采集带摘要的论文样本：每个（方向×年份）取一批，
+    只保留主分类等于该方向的论文；结果缓存到 samples.csv，已采过的组合会跳过"""
+    config.DATA_CACHE.mkdir(parents=True, exist_ok=True)
+    if config.SAMPLES_CSV.exists():
+        data = pd.read_csv(config.SAMPLES_CSV, dtype={"arxiv_id": str})
+        data["published"] = pd.to_datetime(data["published"], utc=True)
+        done = set(zip(data["primary_category"], data["published"].dt.year))
+    else:
+        data, done = None, set()
+
+    for category in categories:
+        for year in years:
+            if (category, year) in done:
+                continue
+            query = (f"cat:{category} AND submittedDate:"
+                     f"[{year}01010000 TO {year}12312359]")
+            papers = fetch_papers(query, max_results=per_query)
+            if not papers:
+                continue
+            batch = cleaner.clean_papers(pd.DataFrame(papers))
+            batch = batch[batch["primary_category"] == category]
+            data = batch if data is None else pd.concat([data, batch], ignore_index=True)
+            data = data.drop_duplicates(subset="arxiv_id", keep="last")
+            data.to_csv(config.SAMPLES_CSV, index=False)  # 每批存一次，中断不丢进度
+            print(f"{category} {year}: 抓取 {len(papers)} 篇，主分类匹配 {len(batch)} 篇")
+    return data
