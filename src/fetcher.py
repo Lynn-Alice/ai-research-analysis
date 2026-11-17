@@ -1,5 +1,8 @@
 """提取模块：从 arXiv 接口分页抓取论文元数据"""
 import time
+from datetime import datetime
+
+import pandas as pd
 import xml.etree.ElementTree as ET
 
 import requests
@@ -83,3 +86,12 @@ def fetch_papers(search_query, max_results=100):
         if start >= total:
             break
     return papers
+
+
+def save_raw(papers, tag):
+    """把原始采集结果原样保存到 data/raw，文件名带采集时间，只存不改"""
+    config.DATA_RAW.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    path = config.DATA_RAW / f"{tag}_{stamp}.csv"
+    pd.DataFrame(papers).to_csv(path, index=False)
+    return path
