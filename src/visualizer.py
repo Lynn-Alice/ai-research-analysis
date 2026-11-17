@@ -1,5 +1,6 @@
 """可视化模块：把统计结果画成图表"""
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 import config
 
@@ -39,6 +40,19 @@ def plot_share_trends(shares, save_name="share_trends.png"):
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
     fig.tight_layout()
 
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
+    plt.show()
+
+
+def plot_confusion_matrix(cm, save_name="confusion_matrix.png"):
+    """画混淆矩阵热力图：对角线是判对的篇数，其余是被弄混的篇数"""
+    fig, ax = plt.subplots(figsize=(7, 6))
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues", ax=ax)
+    ax.set_xlabel("模型预测的方向")
+    ax.set_ylabel("论文真实的方向")
+    ax.set_title("方向识别模型的混淆矩阵（逻辑回归）")
+    fig.tight_layout()
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
     plt.show()
