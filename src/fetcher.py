@@ -133,3 +133,46 @@ def update_history(category, max_new=1000):
     print(f"[{category}] 本次抓取 {len(new)} 篇，新增 {added} 篇，"
           f"重复 {len(new) - added} 篇，缓存共 {len(merged)} 篇")
     return merged
+
+
+def count_papers(category, year):
+    """查询某分类某年的论文总数（只读总条数）。
+    category 为 "UNION" 时，统计所有方向分类的并集（每篇论文只算一次）"""
+    if category == "UNION":
+        cat_part = "(" + " OR ".join(f"cat:{c}" for c in config.DIRECTION_CATEGORIES) + ")"
+    else:
+        cat_part = f"cat:{category}"
+    query = f"{cat_part} AND submittedDate:[{year}01010000 TO {year}12312359]"
+    xml_text = _request({"search_query": query, "start": 0, "max_results": 1})
+    total, _ = _parse(xml_text)
+    return total
+
+
+def update_counts(categories, years):
+    """批量统计"分类×年份"的论文数，结果缓存到 counts.csv。
+    已统计过的组合直接跳过；今年的数据还在增长，所以每次都重新统计"""
+    config.DATA_CACHE.mkdir(parents=True, exist_ok=True)
+    if config.COUNTS_CSV.exists():
+        rows = pd.read_csv(config.COUNTS_CSV).to_dict("records")
+    else:
+        rows = []
+
+    this_year = datetime.now().year
+    done = {(r["category"], r["year"]) for r in rows if r["year"] != this_year}
+
+    for category in categories:
+        for year in years:
+            if (category, year) in done:
+                continue
+            n = count_papers(category, year)
+            rows = [r for r in rows
+                    if not (r["category"] == category and r["year"] == year)]
+            rows.append({"category": category, "year": year, "count": n,
+                         "fetched_at": datetime.now().strftime("%Y-%m-%d")})
+            # 每查完一个就存一次，中途中断也不会丢进度
+            pd.DataFrame(rows).to_csv(config.COUNTS_CSV, index=False)
+            print(f"{category} {year}: {n}")
+
+    return (pd.DataFrame(rows)
+              .sort_values(["category", "year"])
+              .reset_index(drop=True))
