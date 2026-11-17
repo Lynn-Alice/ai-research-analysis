@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import requests
 
 import config
+from src import cleaner
 
 NS = {
     "atom": "http://www.w3.org/2005/Atom",
@@ -66,8 +67,9 @@ def _parse(xml_text):
     return total, papers
 
 
-def fetch_papers(search_query, max_results=100):
-    """按查询条件分页抓取，最多 max_results 篇（按提交时间从新到旧）"""
+def fetch_papers(search_query, max_results=100, stop_at=None):
+    """按查询条件分页抓取（从新到旧）。
+    stop_at：增量更新用，翻到不晚于该时间的论文就停止翻页"""
     papers, start = [], 0
     while len(papers) < max_results:
         size = min(config.PAGE_SIZE, max_results - len(papers))
@@ -85,6 +87,9 @@ def fetch_papers(search_query, max_results=100):
         start += len(page)
         if start >= total:
             break
+        # 已经翻到缓存里最新那篇之前的内容，后面都是旧的，不用再请求了
+        if stop_at is not None and page[-1]["published"] <= stop_at:
+            break
     return papers
 
 
@@ -95,3 +100,36 @@ def save_raw(papers, tag):
     path = config.DATA_RAW / f"{tag}_{stamp}.csv"
     pd.DataFrame(papers).to_csv(path, index=False)
     return path
+
+
+def update_history(category, max_new=1000):
+    """增量更新：读本地缓存，只补抓该分类中比缓存更新的论文，
+    清洗后与缓存合并去重，再写回 history.csv"""
+    config.DATA_CACHE.mkdir(parents=True, exist_ok=True)
+
+    old, stop_at = None, None
+    if config.HISTORY_CSV.exists():
+        old = pd.read_csv(config.HISTORY_CSV, dtype={"arxiv_id": str})
+        old["published"] = pd.to_datetime(old["published"], utc=True)
+        same = old[old["categories"].str.contains(category, regex=False)]
+        if not same.empty:
+            stop_at = same["published"].max().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    max_results = max_new if stop_at else 100  # 没有缓存时先取最新 100 篇
+    papers = fetch_papers(f"cat:{category}", max_results=max_results, stop_at=stop_at)
+    if not papers:
+        print(f"[{category}] 没有抓到论文")
+        return old
+    new = cleaner.clean_papers(pd.DataFrame(papers))
+
+    before = 0 if old is None else len(old)
+    merged = new if old is None else pd.concat([old, new], ignore_index=True)
+    merged = (merged.drop_duplicates(subset="arxiv_id", keep="last")
+                    .sort_values("published", ascending=False)
+                    .reset_index(drop=True))
+    merged.to_csv(config.HISTORY_CSV, index=False)
+
+    added = len(merged) - before
+    print(f"[{category}] 本次抓取 {len(new)} 篇，新增 {added} 篇，"
+          f"重复 {len(new) - added} 篇，缓存共 {len(merged)} 篇")
+    return merged
