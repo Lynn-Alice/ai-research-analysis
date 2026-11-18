@@ -2,11 +2,25 @@
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
-
+from matplotlib import font_manager
 import config
 
-# 中文字体：按顺序查找，用系统里第一个存在的（Mac 常见字体）
-plt.rcParams["font.sans-serif"] = ["Arial Unicode MS", "Heiti TC", "Hiragino Sans GB", "PingFang SC"]
+def _pick_chinese_font():
+    """从候选字体里选第一个系统中存在的（Mac 字体在前，所以 Mac 上效果不变；Windows 用后两个）"""
+    candidates = ["Arial Unicode MS", "Heiti TC", "Hiragino Sans GB", "PingFang SC",
+                  "Microsoft YaHei", "SimHei"]
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    for name in candidates:
+        if name in installed:
+            return name
+    return None
+
+
+_font = _pick_chinese_font()
+if _font:
+    plt.rcParams["font.sans-serif"] = [_font]
+else:
+    print("警告：没有找到中文字体，图里的中文可能显示为方框")
 plt.rcParams["axes.unicode_minus"] = False  # 让负号正常显示
 
 def _load_names():

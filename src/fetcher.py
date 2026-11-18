@@ -48,13 +48,15 @@ def _request(params):
                 return resp.text
             if resp.status_code == 429:
                 wait = _retry_after(resp, 30 * attempt)  # 被限流：多等一会儿
-                print(f"被限流 (429)，等待 {wait} 秒后第 {attempt} 次重试...")
+                print(f"第 {attempt} 次尝试被限流 (429)")
             else:
-                print(f"服务器返回 {resp.status_code}，第 {attempt} 次重试...")
+                print(f"第 {attempt} 次尝试失败，服务器返回 {resp.status_code}")
         except requests.RequestException as e:
-            print(f"请求异常：{e}，第 {attempt} 次重试...")
-        time.sleep(wait)
-    raise RuntimeError("多次重试后仍然失败，请检查网络或稍后再试")
+            print(f"第 {attempt} 次尝试失败：{e}")
+        if attempt < config.MAX_RETRIES:  # 还有机会才等待，最后一次失败不再白等
+            print(f"等待 {wait} 秒后重试...")
+            time.sleep(wait)
+    raise RuntimeError("多次尝试后仍然失败，请检查网络或稍后再试")
 
 
 def _parse(xml_text):
