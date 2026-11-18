@@ -29,4 +29,15 @@ ai-research-analysis/
 
 ## 运行方式
 
-（开发中，完成后补充）
+1. 安装依赖：`pip install -r requirements.txt`（建议使用虚拟环境，开发环境为 Python 3.14）
+2. 用 Jupyter 打开 `main.ipynb`，按顺序运行全部单元格
+3. 默认使用本地缓存（`LIVE_REFRESH = False`），不需要联网，也不需要任何密钥
+4. 如需联网刷新今年的统计数据，把第一个代码单元格里的 `LIVE_REFRESH` 改为 `True`。程序会遵守 arXiv 的请求频率限制，被限流时自动等待，联网失败时自动退回本地缓存
+
+## 数据说明
+
+- `data/cache/counts.csv`：各分类每年的论文数统计
+- `data/cache/samples.csv`：分类模型使用的带摘要的论文样本
+- `data/raw/`：采集的原始样本，用于演示清洗
+- `mapping/category_map.csv`：分类代码与方向名称的对应表
+- 统计口径、局限性与说明见 `main.ipynb`

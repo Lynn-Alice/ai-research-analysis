@@ -30,19 +30,30 @@ def _wait_for_turn():
     _last_request_time = time.time()
 
 
+def _retry_after(resp, default):
+    """读取服务器建议的等待秒数；没有或格式不认识时用默认值"""
+    value = resp.headers.get("Retry-After", "")
+    return int(value) if value.isdigit() else default
+
+
 def _request(params):
     """发送请求；遇到限流、服务器错误或网络异常时自动重试"""
     for attempt in range(1, config.MAX_RETRIES + 1):
         _wait_for_turn()
+        wait = 5 * attempt  # 失败后的默认等待时间，越等越久
         try:
             resp = _session.get(config.ARXIV_API_URL, params=params,
                                 timeout=config.TIMEOUT)
             if resp.status_code == 200:
                 return resp.text
-            print(f"服务器返回 {resp.status_code}，第 {attempt} 次重试...")
+            if resp.status_code == 429:
+                wait = _retry_after(resp, 30 * attempt)  # 被限流：多等一会儿
+                print(f"被限流 (429)，等待 {wait} 秒后第 {attempt} 次重试...")
+            else:
+                print(f"服务器返回 {resp.status_code}，第 {attempt} 次重试...")
         except requests.RequestException as e:
             print(f"请求异常：{e}，第 {attempt} 次重试...")
-        time.sleep(5 * attempt)  # 失败后等待，并且越等越久
+        time.sleep(wait)
     raise RuntimeError("多次重试后仍然失败，请检查网络或稍后再试")
 
 

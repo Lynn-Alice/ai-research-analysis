@@ -1,6 +1,7 @@
 """可视化模块：把统计结果画成图表"""
 import matplotlib.pyplot as plt
 import seaborn as sns
+import pandas as pd
 
 import config
 
@@ -8,25 +9,20 @@ import config
 plt.rcParams["font.sans-serif"] = ["Arial Unicode MS", "Heiti TC", "Hiragino Sans GB", "PingFang SC"]
 plt.rcParams["axes.unicode_minus"] = False  # 让负号正常显示
 
-# 分类代码 -> 图例名称（临时放在这里，之后整理进 mapping 映射表）
-DIRECTION_NAMES = {
-    "cs.AI": "人工智能综合 (cs.AI)",
-    "cs.CL": "自然语言处理 (cs.CL)",
-    "cs.CV": "计算机视觉 (cs.CV)",
-    "cs.LG": "机器学习 (cs.LG)",
-    "cs.RO": "机器人 (cs.RO)",
-    "cs.IR": "信息检索 (cs.IR)",
-    "cs.SD": "声音与语音 (cs.SD)",
-}
+def _load_names():
+    """从映射表读取：分类代码 -> 图例里显示的方向名称"""
+    m = pd.read_csv(config.CATEGORY_MAP_CSV)
+    return {r.category: f"{r.name_zh} ({r.category})" for r in m.itertuples()}
 
 
 def plot_share_trends(shares, save_name="share_trends.png"):
     """画各方向占比的年度趋势折线图，并保存到 outputs/figures"""
+    names = _load_names()
     fig, ax = plt.subplots(figsize=(12, 6))
     for col in shares.columns:
         style = "--" if col == "cs.AI" else "-"  # cs.AI 是综合大类，用虚线区分
         ax.plot(shares.index, shares[col] * 100, style, marker="o", markersize=4,
-                label=DIRECTION_NAMES.get(col, col))
+                label=names.get(col, col))
 
     last_year = shares.index.max()
     ax.axvline(last_year, color="gray", linestyle=":", alpha=0.6)
