@@ -83,3 +83,18 @@ def top_words(model, n=10):
         idx = clf.coef_[i].argsort()[::-1][:n]
         result[label] = list(words[idx])
     return result
+
+
+def leave_one_year_out(data):
+    """留一年验证：每次用其余年份训练，拿留出的那一年当测试，
+    检验模型能否推广到没见过的年份"""
+    rows = []
+    for year in sorted(data["year"].unique()):
+        train = data[data["year"] != year]
+        test = data[data["year"] == year]
+        model = build_model(LogisticRegression(max_iter=1000))
+        model.fit(train["text"], train["primary_category"])
+        acc = accuracy_score(test["primary_category"], model.predict(test["text"]))
+        rows.append({"留出年份": year, "训练篇数": len(train),
+                     "测试篇数": len(test), "准确率": acc})
+    return pd.DataFrame(rows).round(3)

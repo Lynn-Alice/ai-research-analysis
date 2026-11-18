@@ -29,10 +29,18 @@ ai-research-analysis/
 
 ## 运行方式
 
-1. 安装依赖：`pip install -r requirements.txt`（建议使用虚拟环境，开发环境为 Python 3.14）
-2. 用 Jupyter 打开 `main.ipynb`，按顺序运行全部单元格
+1. 把项目文件夹整个解压到路径中不含 `#`、`%`、`?`、空格和中文的位置（例如 `C:\work\ai-research-analysis`），否则 Jupyter 可能无法打开 notebook
+2. 用 Anaconda 的 Jupyter 打开项目文件夹里的 `main.ipynb`，按顺序运行全部单元格
 3. 默认使用本地缓存（`LIVE_REFRESH = False`），不需要联网，也不需要任何密钥
-4. 如需联网刷新今年的统计数据，把第一个代码单元格里的 `LIVE_REFRESH` 改为 `True`。程序会遵守 arXiv 的请求频率限制，被限流时自动等待，联网失败时自动退回本地缓存
+4. 如需联网刷新今年的统计数据，把第一个代码单元格里的 `LIVE_REFRESH` 改为 `True`。程序遵守 arXiv 的请求频率限制，被限流或联网失败时自动退回本地缓存
+
+如果不用 Anaconda，可以用 `pip install -r requirements.txt` 安装依赖。
+
+## 已测试环境
+
+- Windows、Anaconda 的 Jupyter、Python 3.13、pandas 2.3、scikit-learn 1.7（本地缓存模式，运行通过）
+- macOS、Python 3.14、pandas 3.1、scikit-learn 1.9（开发环境，运行通过）
+
 
 ## 数据说明
 
