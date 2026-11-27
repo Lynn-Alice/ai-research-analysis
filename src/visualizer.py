@@ -66,3 +66,16 @@ def plot_confusion_matrix(cm, save_name="confusion_matrix.png"):
     config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
     plt.show()
+
+def plot_correlation_heatmap(corr, save_name="share_correlation.png"):
+    """画各方向占比的相关系数热力图：正值同向变化，负值此消彼长"""
+    fig, ax = plt.subplots(figsize=(7, 6))
+    sns.heatmap(corr, annot=True, fmt=".2f", cmap="RdBu_r", vmin=-1, vmax=1,
+                center=0, square=True, ax=ax)
+    ax.set_xlabel("")
+    ax.set_ylabel("")
+    ax.set_title("各方向年度占比的相关系数（2015—2026）")
+    fig.tight_layout()
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
+    plt.show()

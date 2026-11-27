@@ -14,3 +14,9 @@ def share_table(wide):
     """各方向论文数 ÷ 当年并集总数 = 占比
     含义：涉及该方向的论文，占当年 AI 相关论文总数的比例"""
     return wide[config.DIRECTION_CATEGORIES].div(wide["UNION"], axis=0)
+
+
+def share_correlation(shares, exclude=("cs.AI",)):
+    """各方向年度占比之间的皮尔逊相关系数（cs.AI 是综合性大类，默认不参与）"""
+    cols = [c for c in shares.columns if c not in exclude]
+    return shares[cols].corr()
