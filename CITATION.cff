@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this project in your work, please cite it using the metadata below."
+title: "AI Research Analysis"
+type: software
+authors:
+  - given-names: "Lynn"
+    identifiers:
+      - type: "github"
+        value: "Lynn-Alice"
+repository-code: "https://github.com/Lynn-Alice/ai-research-analysis"
+abstract: >-
+  A personal research project exploring trends in artificial intelligence
+  research using arXiv metadata, with data analysis, visualization, and
+  machine-learning-based paper classification experiments.
+keywords:
+  - arXiv
+  - artificial intelligence
+  - research trends
+  - data analysis
+  - text classification
+  - machine learning
+  - scikit-learn
