@@ -122,7 +122,7 @@ def fetch_papers(
         for paper in page:
             if primary_category is not None and paper["primary_category"] != primary_category:
                 continue
-            normalized_id = re.sub(r"v\\d+$", "", paper["arxiv_id"])
+            normalized_id = re.sub(r"v\d+$", "", paper["arxiv_id"])
             if normalized_id in excluded:
                 continue
             papers.append(paper)
