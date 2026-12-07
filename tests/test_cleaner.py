@@ -8,8 +8,8 @@ def test_clean_papers_normalizes_ids_text_and_dates():
         [
             {
                 "arxiv_id": "2612.12345v1",
-                "title": "  A   Sample\\n Paper ",
-                "abstract": "Line one\\n\\nLine two",
+                "title": "  A   Sample\n Paper ",
+                "abstract": "Line one\n\nLine two",
                 "published": "2026-12-01T12:00:00Z",
                 "primary_category": "cs.CL",
                 "categories": "cs.CL;cs.AI",
