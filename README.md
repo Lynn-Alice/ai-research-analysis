@@ -231,4 +231,39 @@ The results are descriptive and exploratory. They are subject to category defini
 
 ## 作者与许可
 
-本项目为个人研究与实践项目。许可证信息将在仓库正式发布前补充；在添加明确的开源许可证之前，请不要将本项目视为已授予任意使用、修改或再分发权限。
+本项目采用分层授权：**软件代码使用 GNU GPL-3.0-only；项目文档与原创图表使用 CC BY-SA 4.0。** 两份许可证分别适用于下列明确范围，不应将仓库根目录的 `LICENSE` 理解为覆盖所有文件。
+
+### 软件源代码 — GNU GPL-3.0-only
+
+适用范围：
+
+- Python 源代码：`config.py`、`src/` 与 `scripts/` 下的 `.py` 文件。
+- `.github/workflows/*.yml`：项目自动化工作流。
+- `main.ipynb`、`draft_experiments.ipynb`：可执行研究 Notebook。由于代码与说明文字嵌在同一个可执行文件中，Notebook 文件整体按 GPL-3.0-only 授权。
+- `requirements.txt`：项目依赖清单。
+
+完整许可证文本见 [LICENSE](LICENSE)。本项目采用 GPL 第 3 版，SPDX 标识符为 `GPL-3.0-only`，不包含“或以后版本”条款。GPL 允许商业使用；分发受 GPL 覆盖的程序或修改版本时，须遵守许可证关于保留声明、提供对应源代码及相同许可条件等要求。
+
+### 项目文档与原创图表 — CC BY-SA 4.0
+
+适用范围：
+
+- 本 README、`CITATION.cff` 等项目说明与引用文档。
+- `mapping/category_map.csv` 中由项目作者整理的分类名称映射。
+- `outputs/figures/` 中由本项目生成的原创图表，包括趋势图、相关性热力图和混淆矩阵的原创视觉表达。
+
+完整许可证文本见 [LICENSE-CC-BY-SA-4.0](LICENSE-CC-BY-SA-4.0)。该许可允许商业分享与改编；再利用时须提供适当署名、附上许可证链接、说明是否作出修改；分享改编作品时须采用相同或兼容的 BY-SA 许可条件。
+
+建议的图表署名格式：
+
+> AI Research Analysis，作者 Lynn-Alice，来源：[项目仓库](https://github.com/Lynn-Alice/ai-research-analysis)，许可协议：[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。如有修改，请注明修改内容。
+
+### 第三方数据与外部素材
+
+`data/` 中的原始数据、缓存和样本不因本项目的 GPL 或 CC BY-SA 声明而自动转为项目原创作品：
+
+- arXiv 的描述性论文元数据（包括标题、摘要、作者、标识符和分类等）依据 arXiv API 使用条款采用 **CC0 1.0**；这些元数据不再由本项目重复授权。
+- 论文正文、PDF、论文中的图表、代码、数据集及外部链接素材，须分别遵守对应论文作者、权利人或来源指定的许可与使用条件。
+- 第三方依赖及其附带资源遵守各自许可证。
+
+使用 arXiv API 时，还须遵守 [arXiv API Terms of Use](https://info.arxiv.org/help/api/tou.html)。本项目原创图表的许可仅覆盖作者有权授权的图表表达，不改变底层第三方材料的权利状态。
