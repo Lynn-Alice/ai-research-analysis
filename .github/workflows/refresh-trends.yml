@@ -14,6 +14,11 @@ on:
         required: false
         default: false
         type: boolean
+      refresh_samples:
+        description: "补足分类训练样本至每个方向、每个年份各 150 篇，并重新执行主 Notebook"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -29,12 +34,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -61,6 +66,17 @@ jobs:
             python scripts/refresh.py
           fi
 
+      - name: Refresh classification samples
+        if: ${{ inputs.refresh_samples }}
+        run: python scripts/update_samples.py
+
+      - name: Re-execute main research notebook
+        if: ${{ inputs.refresh_samples }}
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python -m jupyter nbconvert --to notebook --execute --inplace main.ipynb --ExecutePreprocessor.timeout=1800
+
       - name: Commit updated snapshot
         run: |
           git config user.name "github-actions[bot]"
@@ -70,8 +86,11 @@ jobs:
             data/cache/counts.csv \
             data/cache/history.csv \
             data/cache/refresh_state.json \
+            data/cache/samples.csv \
             outputs/figures/share_trends.png \
             outputs/figures/share_correlation.png \
+            outputs/figures/confusion_matrix.png \
+            main.ipynb \
             README.md
 
           if git diff --cached --quiet; then
