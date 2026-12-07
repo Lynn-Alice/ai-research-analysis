@@ -72,7 +72,7 @@ def update_readme(counts, history, category_map, refreshed_at):
 {table}
 | 所选方向并集（去重） | `UNION` | {union_count:,} |
 
-趋势图与相关性热力图会随数据刷新自动重新生成。分类混淆矩阵属于独立的固定样本实验，不随趋势数据自动改变。
+趋势图会展示当前年度截至抓取日期的阶段性数据；相关性热力图只使用已经结束的完整年度。分类混淆矩阵属于独立的固定样本实验，不随趋势数据自动改变。
 
 > 数据来自 arXiv 官方 API。当前年度数据会随论文提交持续增长；各分类可能交叉，一篇论文可同时属于多个方向。
 """
@@ -139,11 +139,19 @@ def main():
     if shares.empty or shares.isna().all().all():
         raise RuntimeError("研究方向占比计算失败，拒绝发布。")
 
-    correlation = analyzer.share_correlation(shares)
+    # 趋势图展示当前年度阶段性数据；相关性只使用已经结束的完整年份。
+    complete_shares = shares[shares.index < year]
+    if len(complete_shares) < 2:
+        raise RuntimeError("完整年度样本不足，无法计算相关性。")
+
+    correlation = analyzer.share_correlation(complete_shares)
     visualizer.plot_share_trends(shares, as_of=started_at.date())
     visualizer.plot_correlation_heatmap(
         correlation,
-        period=(int(shares.index.min()), int(shares.index.max())),
+        period=(
+            int(complete_shares.index.min()),
+            int(complete_shares.index.max()),
+        ),
     )
 
     category_map_df = pd.read_csv(config.CATEGORY_MAP_CSV)
