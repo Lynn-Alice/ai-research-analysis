@@ -110,6 +110,8 @@
 - **请求规则：** 程序在请求之间设置间隔，并对网络异常、限流和服务器错误进行有限重试。
 - **本地缓存：** 仓库包含用于离线运行和演示的缓存数据；自动刷新工作流会持续维护年度统计缓存及 cs.CL 增量论文缓存。
 
+> 感谢 arXiv 提供开放互操作服务： “Thank you to arXiv for use of its open access interoperability.” 本项目为独立项目，不代表 arXiv 官方立场，也未获得 arXiv 背书。
+
 ## 自动更新
 
 GitHub Actions 定时检查刷新间隔，确保两次成功自动刷新至少间隔 48 小时。也可以在仓库的 Actions 页面手动触发刷新。
