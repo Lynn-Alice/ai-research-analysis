@@ -1,4 +1,8 @@
 """可视化模块：把统计结果画成图表。"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd

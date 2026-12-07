@@ -1,4 +1,8 @@
 """定时刷新 arXiv 研究趋势数据、图表与 README。"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import argparse
 import json
 import sys

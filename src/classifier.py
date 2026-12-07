@@ -1,4 +1,8 @@
 """分类模块：用 sklearn 训练论文研究方向识别模型"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import pandas as pd
 import numpy as np
 import config

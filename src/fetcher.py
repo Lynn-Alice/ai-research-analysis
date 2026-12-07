@@ -1,4 +1,8 @@
 """提取模块：从 arXiv 接口分页抓取论文元数据"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import time
 from datetime import datetime
 

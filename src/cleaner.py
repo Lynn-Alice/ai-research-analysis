@@ -1,4 +1,8 @@
 """清洗模块：把原始采集数据整理成可分析的规范格式"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import pandas as pd
 
 

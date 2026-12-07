@@ -1,4 +1,8 @@
 """配置文件"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent

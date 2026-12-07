@@ -1,4 +1,8 @@
 """分析模块：由年度统计数据计算各方向的占比"""
+
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
 import pandas as pd
 
 import config
