@@ -245,7 +245,7 @@ The results are descriptive and exploratory. They are subject to category defini
 
 - Python 源代码：`config.py`、`src/` 与 `scripts/` 下的 `.py` 文件。
 - `.github/workflows/*.yml`：项目自动化工作流。
-- `main.ipynb`、`draft_experiments.ipynb`：可执行研究 Notebook。由于代码与说明文字嵌在同一个可执行文件中，Notebook 文件整体按 GPL-3.0-only 授权。
+- `main.ipynb`、`draft_experiments.ipynb`：可执行研究 Notebook，其中由作者编写的代码与原创说明文字按 GPL-3.0-only 授权。Notebook 已保存输出中来自 arXiv 的论文标题、摘要、作者、标识符和分类等描述性元数据仍遵循 CC0 1.0，不因嵌入 Notebook 而转为 GPL；其他第三方内容仍遵守各自来源的许可。
 - `requirements.txt`：项目依赖清单。
 
 完整许可证文本见 [LICENSE](LICENSE)。本项目采用 GPL 第 3 版，SPDX 标识符为 `GPL-3.0-only`，不包含“或以后版本”条款。GPL 允许商业使用；分发受 GPL 覆盖的程序或修改版本时，须遵守许可证关于保留声明、提供对应源代码及相同许可条件等要求。
