@@ -5,8 +5,6 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-# 直接执行 scripts/refresh.py 时，Python 默认只把 scripts/ 放在模块搜索路径中。
-# 将仓库根目录加入搜索路径，确保可以导入根目录下的 config.py 和 src 包。
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -41,8 +39,7 @@ def update_readme(counts, history, category_map, refreshed_at):
     import pandas as pd
 
     year = refreshed_at.year
-    current = counts[counts["year"].astype(int) == year]
-    current = current.set_index("category")
+    current = counts[counts["year"].astype(int) == year].set_index("category")
 
     latest_submission = (
         pd.to_datetime(history["published"], utc=True).max().strftime("%Y-%m-%d")
@@ -108,11 +105,10 @@ def main():
     import config
     from src import analyzer, fetcher, visualizer
 
-    now = datetime.now(timezone.utc)
-    year = now.year
-    print(f"开始刷新 arXiv 数据：{now.isoformat()}")
+    started_at = datetime.now(timezone.utc)
+    year = started_at.year
+    print(f"开始刷新 arXiv 数据：{started_at.isoformat()}")
 
-    # 定时任务使用完整重试与正常超时，不采用课堂演示的快速失败配置。
     config.MAX_RETRIES = 3
     config.TIMEOUT = 60
 
@@ -140,7 +136,7 @@ def main():
         raise RuntimeError("研究方向占比计算失败，拒绝发布。")
 
     correlation = analyzer.share_correlation(shares)
-    visualizer.plot_share_trends(shares, as_of=now.date())
+    visualizer.plot_share_trends(shares, as_of=started_at.date())
     visualizer.plot_correlation_heatmap(
         correlation,
         period=(int(shares.index.min()), int(shares.index.max())),
@@ -148,14 +144,16 @@ def main():
 
     category_map_df = pd.read_csv(config.CATEGORY_MAP_CSV)
     category_map = dict(zip(category_map_df["category"], category_map_df["name_zh"]))
-    update_readme(counts, history, category_map, now)
+
+    completed_at = datetime.now(timezone.utc)
+    update_readme(counts, history, category_map, completed_at)
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     STATE_PATH.write_text(
         json.dumps(
             {
-                "last_successful_refresh_utc": now.isoformat(),
-                "statistics_year": year,
+                "last_successful_refresh_utc": completed_at.isoformat(),
+                "statistics_year": completed_at.year,
                 "latest_cs_cl_submission_date": (
                     pd.to_datetime(history["published"], utc=True)
                     .max()
@@ -169,7 +167,7 @@ def main():
         encoding="utf-8",
     )
 
-    print("刷新完成：统计数据、趋势图、相关性热力图与 README 已更新。")
+    print(f"刷新完成：统计数据、趋势图、相关性热力图与 README 已更新。成功完成时间：{completed_at.isoformat()}")
 
 
 if __name__ == "__main__":
