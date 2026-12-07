@@ -1,7 +1,72 @@
-.venv/
-.idea/
+# Python bytecode
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Python build and packaging artifacts
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg
+*.egg-info/
+.installed.cfg
+MANIFEST
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Test and tooling caches
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# Jupyter local files
 .ipynb_checkpoints/
+.ipython/
+.jupyter/
+
+# IDE and editor files
+.idea/
+*.swp
+*.swo
+*~
+
+# Local environment variables and secrets
 .env
+.env.*
+!.env.example
+!.env.*.example
+
+# Operating system files
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+
+# Temporary files and logs
 *.tmp
+*.log
