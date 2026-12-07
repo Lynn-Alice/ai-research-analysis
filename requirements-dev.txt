@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Lynn-Alice
+# SPDX-License-Identifier: GPL-3.0-only
+
+-r requirements.txt
+
+# Test and notebook-execution tools
+pytest>=8.3,<10
+nbconvert>=7.16,<8
