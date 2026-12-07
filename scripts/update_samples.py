@@ -41,9 +41,9 @@ def main():
                 )
 
     if missing:
-        details = "\\n".join(missing)
+        details = "\n".join(missing)
         raise RuntimeError(
-            "样本未能补足。缓存保留已成功获取的记录；请稍后重试：\\n"
+            "样本未能补足。缓存保留已成功获取的记录；请稍后重试：\n"
             + details
         )
 
