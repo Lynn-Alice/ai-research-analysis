@@ -129,6 +129,8 @@ GitHub Actions 定时检查刷新间隔，确保两次成功自动刷新至少�
 
 日常定时刷新只更新趋势统计、增量论文缓存和相关性图，不会自动改变分类训练样本。需要补足或更新分类样本时，可在 Actions 手动运行时勾选 `refresh_samples`；该操作会按主分类补足各年份样本，并重新执行主 Notebook，更新分类评估和混淆矩阵。
 
+需要仅更新图片而不刷新数据时，可在 Actions 手动运行时勾选 `regenerate_figures`。该模式只读取仓库内的 `counts.csv`、`samples.csv` 和分类映射表，重新生成趋势图、相关性热力图与混淆矩阵；不会访问 arXiv API、更新数据缓存或重新采集样本。该选项不能与 `force_refresh` 或 `refresh_samples` 同时启用。若所需缓存缺失，工作流会报错并停止，不会自动联网补齐。
+
 ## 环境要求
 
 项目已在以下环境中运行验证：
@@ -190,6 +192,7 @@ ai-research-analysis/
 ├── requirements-dev.txt        # 测试与 Notebook 执行依赖
 ├── scripts/
 │   ├── refresh.py              # 定时刷新统计、图表与 README
+│   ├── regenerate_figures.py   # 仅使用缓存重新生成全部图表
 │   └── update_samples.py       # 按主分类补足分类实验样本
 ├── data/
 │   ├── raw/                    # 原始采集样本
