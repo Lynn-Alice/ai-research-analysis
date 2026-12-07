@@ -25,7 +25,7 @@ def test_fetch_papers_pages_until_primary_category_target_is_met(monkeypatch):
             (
                 4,
                 [
-                    paper("already-cached", "cs.CL"),
+                    paper("already-cachedv2", "cs.CL"),
                     paper("cross-listed", "cs.LG"),
                 ],
             ),
