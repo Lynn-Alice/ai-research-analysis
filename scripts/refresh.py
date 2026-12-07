@@ -1,11 +1,18 @@
 """定时刷新 arXiv 研究趋势数据、图表与 README。"""
 import argparse
 import json
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-STATE_PATH = Path("data/cache/refresh_state.json")
-README_PATH = Path("README.md")
+# 直接执行 scripts/refresh.py 时，Python 默认只把 scripts/ 放在模块搜索路径中。
+# 将仓库根目录加入搜索路径，确保可以导入根目录下的 config.py 和 src 包。
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+STATE_PATH = PROJECT_ROOT / "data" / "cache" / "refresh_state.json"
+README_PATH = PROJECT_ROOT / "README.md"
 START_MARKER = "<!-- AUTO-REFRESH:START -->"
 END_MARKER = "<!-- AUTO-REFRESH:END -->"
 REFRESH_INTERVAL = timedelta(hours=48)
