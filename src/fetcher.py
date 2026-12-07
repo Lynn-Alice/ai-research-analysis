@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Lynn-Alice
 # SPDX-License-Identifier: GPL-3.0-only
 
+import re
 import time
 from datetime import datetime
 
@@ -121,7 +122,8 @@ def fetch_papers(
         for paper in page:
             if primary_category is not None and paper["primary_category"] != primary_category:
                 continue
-            if paper["arxiv_id"] in excluded:
+            normalized_id = re.sub(r"v\\d+$", "", paper["arxiv_id"])
+            if normalized_id in excluded:
                 continue
             papers.append(paper)
             if len(papers) >= max_results:
