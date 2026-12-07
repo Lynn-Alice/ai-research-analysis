@@ -11,7 +11,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import cross_val_score
+from sklearn.model_selection import cross_val_score, StratifiedKFold
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.tree import DecisionTreeClassifier
 
@@ -60,8 +60,13 @@ def compare_models(data, X_train, X_test, y_train, y_test):
         model = build_model(estimator)
         model.fit(X_train, y_train)
         test_acc = accuracy_score(y_test, model.predict(X_test))
-        cv = cross_val_score(build_model(estimator),
-                             data["text"], data["primary_category"], cv=5)
+        folds = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+        cv = cross_val_score(
+            build_model(estimator),
+            data["text"],
+            data["primary_category"],
+            cv=folds,
+        )
         rows.append({"模型": name, "测试集准确率": test_acc,
                      "5折交叉验证均值": cv.mean(), "5折标准差": cv.std()})
     return pd.DataFrame(rows).round(3)
