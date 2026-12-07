@@ -5,6 +5,12 @@ on:
     # GitHub cron uses UTC. The script enforces a minimum 48-hour interval.
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "忽略 48 小时间隔，强制立即刷新（通常不需要）"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -46,7 +52,7 @@ jobs:
         env:
           MPLBACKEND: Agg
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ inputs.force_refresh }}" = "true" ]; then
             python scripts/refresh.py --force
           else
             python scripts/refresh.py
