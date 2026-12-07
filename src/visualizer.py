@@ -3,6 +3,8 @@
 # SPDX-FileCopyrightText: 2026 Lynn-Alice
 # SPDX-License-Identifier: GPL-3.0-only
 
+from datetime import datetime, timezone
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -46,6 +48,34 @@ def _load_names():
     }
 
 
+def _save_figure(fig, save_name):
+    """统一排版、添加 UTC 生成时间戳并保存图表。"""
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    fig.text(
+        0.995,
+        0.012,
+        f"生成于 {generated_at}",
+        ha="right",
+        va="bottom",
+        fontsize=8,
+        color="#777777",
+        alpha=0.85,
+    )
+
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        fig.savefig(
+            config.FIGURES_DIR / save_name,
+            dpi=200,
+            bbox_inches="tight",
+            pad_inches=0.08,
+        )
+    finally:
+        plt.close(fig)
+
+
 def plot_share_trends(shares, save_name="share_trends.png", as_of=None):
     """画各方向占比的年度趋势折线图，并保存到 outputs/figures。"""
     names = _load_names()
@@ -85,11 +115,8 @@ def plot_share_trends(shares, save_name="share_trends.png", as_of=None):
     ax.set_xticks(shares.index)
     ax.grid(alpha=0.3)
     ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
-    fig.tight_layout()
 
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    _save_figure(fig, save_name)
 
 
 def plot_confusion_matrix(cm, save_name="confusion_matrix.png"):
@@ -99,11 +126,8 @@ def plot_confusion_matrix(cm, save_name="confusion_matrix.png"):
     ax.set_xlabel("模型预测的方向")
     ax.set_ylabel("论文真实的方向")
     ax.set_title("方向识别模型的混淆矩阵（逻辑回归）")
-    fig.tight_layout()
 
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    _save_figure(fig, save_name)
 
 
 def plot_correlation_heatmap(
@@ -132,8 +156,5 @@ def plot_correlation_heatmap(
         start_year, end_year = period
         title += f"（{start_year}—{end_year}）"
     ax.set_title(title)
-    fig.tight_layout()
 
-    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(config.FIGURES_DIR / save_name, dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    _save_figure(fig, save_name)
