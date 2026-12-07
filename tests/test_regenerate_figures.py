@@ -184,8 +184,10 @@ def test_regenerate_figures_uses_cached_inputs_only(tmp_path, monkeypatch):
 
     regenerate_figures.regenerate_figures()
 
-    assert generated["trend"] == (shares, pd.Timestamp("2026-12-07").date())
-    assert generated["correlation"] == (correlation, (2024, 2025))
+    assert generated["trend"][0] is shares
+    assert generated["trend"][1] == pd.Timestamp("2026-12-07").date()
+    assert generated["correlation"][0] is correlation
+    assert generated["correlation"][1] == (2024, 2025)
     assert generated["confusion"] == "confusion-matrix"
 
 
