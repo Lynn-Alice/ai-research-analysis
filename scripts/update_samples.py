@@ -3,6 +3,14 @@
 # SPDX-FileCopyrightText: 2026 Lynn-Alice
 # SPDX-License-Identifier: GPL-3.0-only
 
+import sys
+from pathlib import Path
+
+# 以脚本方式运行时，将项目根目录加入模块搜索路径。
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import pandas as pd
 
 import config
