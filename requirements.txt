@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Lynn-Alice
 # SPDX-License-Identifier: GPL-3.0-only
 
-requests
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-jupyter
+# Supported dependency ranges; CI verifies the Python 3.13 environment.
+requests>=2.32,<3
+pandas>=2.2,<4
+numpy>=1.26,<3
+matplotlib>=3.8,<4
+seaborn>=0.13,<1
+scikit-learn>=1.5,<2
+jupyter>=1.0,<2
