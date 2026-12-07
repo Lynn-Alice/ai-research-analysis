@@ -1,57 +1,191 @@
-# AI 研究风向标（ai-research-analysis）
+# AI 研究风向标
 
+**AI Research Analysis** · 基于 arXiv 论文元数据的人工智能研究方向趋势分析与分类识别
 
+本项目通过 arXiv 官方 API 获取公开论文元数据，围绕人工智能相关研究方向，构建从数据采集、清洗、分类到统计分析与可视化的完整流程。项目既关注不同研究方向随时间变化的趋势，也尝试使用机器学习模型识别论文的主要研究方向。
 
+> **项目流程：** 提取 → 清洗 → 分类 → 统计 → 呈现
 
-本项目使用 arXiv 官方 API 采集论文元数据，完成人工智能相关研究方向的趋势统计与分类识别。整体流程为：提取、清洗、分类、统计、呈现。
+本项目是个人研究与实践项目，重点在于探索公开学术论文元数据的整理、分析和可视化方法。结果用于描述性观察，不应直接解释为对整个 AI 研究领域的完整衡量。
 
-## 项目结构
+## 项目展示
 
-```
-项目根目录/
-├── main.ipynb            # 主入口，按流程串联各模块
-├── config.py             # 参数配置
-├── requirements.txt      # 依赖清单
-├── data/
-│   ├── raw/              # 原始采集结果
-│   ├── cache/            # 历史数据缓存
-│   └── processed/        # 清洗后的数据
-├── mapping/              # 分类代码到研究方向的映射表
-├── src/
-│   ├── fetcher.py        # 提取：分页、限速、重试、增量更新
-│   ├── cleaner.py        # 清洗
-│   ├── classifier.py     # 分类
-│   ├── analyzer.py       # 统计分析
-│   └── visualizer.py     # 可视化
-└── outputs/figures/      # 导出的图表
-```
+### 研究方向年度占比趋势
+
+![研究方向年度占比趋势](outputs/figures/share_trends.png)
+
+### 研究方向占比相关性
+
+![研究方向占比相关性](outputs/figures/share_correlation.png)
+
+### 分类模型混淆矩阵
+
+![分类模型混淆矩阵](outputs/figures/confusion_matrix.png)
+
+## 核心内容
+
+| 模块 | 内容 |
+| --- | --- |
+| 数据提取 | 通过 arXiv API 分页获取论文元数据；统计分类年度论文数；支持缓存、增量更新、限速与失败重试 |
+| 数据清洗 | 规范论文编号、摘要文本和时间字段，并处理重复记录 |
+| 方向识别 | 使用标题与摘要构建 TF-IDF 特征，比较逻辑回归、朴素贝叶斯和决策树等分类模型 |
+| 跨年份验证 | 采用留一年验证方式，观察模型面对未参与训练年份时的表现 |
+| 趋势分析 | 统计研究方向年度论文数量与占比，并绘制变化趋势 |
+| 相关性分析 | 使用皮尔逊相关系数观察不同方向年度占比及其变化量之间的关系 |
+
+## 研究方向
+
+项目使用以下 arXiv 分类作为观察对象：
+
+| 分类代码 | 研究方向 | 说明 |
+| --- | --- | --- |
+| cs.AI | 人工智能综合 | 综合性大类，趋势图中单独展示，不参与方向识别 |
+| cs.CL | 自然语言处理 |  |
+| cs.CV | 计算机视觉 |  |
+| cs.LG | 机器学习 |  |
+| cs.RO | 机器人 |  |
+| cs.IR | 信息检索 |  |
+| cs.SD | 声音与语音 |  |
+| stat.ML | 统计机器学习 | 因统计口径在 2020—2021 年出现明显变化，不参与方向占比对比 |
+
+分类模型使用六个具体研究方向（cs.CL、cs.CV、cs.LG、cs.RO、cs.IR、cs.SD）的论文样本，不将综合性较强的 cs.AI 和统计口径存在变化的 stat.ML 纳入训练。
+
+## 方法与统计口径
+
+### 论文方向识别
+
+- **输入文本：** 论文标题与摘要拼接后的文本。
+- **特征表示：** TF-IDF，最多保留 20,000 个特征，过滤低频词。
+- **候选模型：** 逻辑回归、朴素贝叶斯、决策树。
+- **模型比较：** 使用相同的数据划分比较测试集准确率，并进行 5 折交叉验证。
+- **跨年份验证：** 样本覆盖 2019、2021、2023、2025 年；每次留出一个年份作为测试集，其余年份用于训练。
+
+模型的目标是根据论文文本识别其**主分类**，并不等同于判断论文涉及的全部研究领域。
+
+### 年度趋势统计
+
+- 各方向论文数按 arXiv 分类统计；一篇论文可能同时属于多个分类，因此不同方向的数量不能简单相加。
+- 占比的分母为当年所选方向分类的并集论文数；并集中的每篇论文只计一次。
+- 因为分子允许交叉分类，各方向占比之和可能超过 100%，这是统计口径导致的正常现象。
+- 当年数据尚未完整结束时，分子和分母均按相同时间范围统计。
+- stat.ML 的历史统计口径存在变化，因此不参与方向占比比较。
+
+### 相关性分析
+
+对六个具体研究方向的年度占比序列计算两两皮尔逊相关系数，并进一步对逐年变化量计算相关系数，以辅助观察长期趋势之外的共同变化。
+
+相关性只表示样本序列中的统计关联，不代表因果关系。当前年度样本点数量有限，相关性结果仅作描述性观察。
 
 ## 数据来源
 
-数据来自 arXiv 官方 API，仅使用论文元数据（标题、摘要、发布时间、分类等），不需要任何密钥。采集时遵守 arXiv 的请求频率限制。
+- **来源：** [arXiv 官方 API](https://info.arxiv.org/help/api/index.html)
+- **数据内容：** 论文标题、摘要、提交时间、主分类及全部分类等公开元数据。
+- **访问方式：** 无需 API 密钥。
+- **请求规则：** 程序在请求之间设置间隔，并对网络异常、限流和服务器错误进行有限重试。
+- **本地缓存：** 仓库包含用于离线运行和演示的缓存数据。
 
-## 运行方式
+随项目提供的缓存数据采集于 **2026 年 11 月 27 日**，其中最新论文提交日期为 2026 年 11 月 25 日。联网刷新后，当前年度的统计数字可能发生变化。
 
-1. 把项目文件夹整个解压到路径中不含 `#`、`%`、`?`、空格和中文的位置（例如 `C:\work\project`），否则 Jupyter 可能无法打开 notebook
-2. 用 Anaconda 的 Jupyter 打开项目文件夹里的 `main.ipynb`，按顺序运行全部单元格
-3. 默认联网刷新今年的统计数据（`LIVE_REFRESH = True`），首次刷新约需半分钟。被限流或联网失败时，程序会自动退回本地缓存，不影响后续运行
-4. 如需完全离线运行，把第一个代码单元格里的 `LIVE_REFRESH` 改为 `False`，此时只读取本地缓存，不需要联网
-5. 第一个代码单元格里的 `DEMO_FAST_FAIL = True` 表示联网只尝试一次，失败后立即改用缓存，现场演示时不用干等
+## 环境要求
 
-如果不用 Anaconda，可以用 `pip install -r requirements.txt` 安装依赖。
+项目已在以下环境中运行验证：
 
-## 已测试环境
+| 操作系统 | Python | 主要依赖 | 验证情况 |
+| --- | --- | --- | --- |
+| Windows | 3.13 | pandas 2.3、scikit-learn 1.7、Anaconda Jupyter | 本地缓存与联网刷新均运行通过 |
+| macOS | 3.14 | pandas 3.1、scikit-learn 1.9 | 开发环境运行通过 |
 
-- Windows、Anaconda 的 Jupyter、Python 3.13、pandas 2.3、scikit-learn 1.7（本地缓存与联网刷新两种模式，运行通过）
-- macOS、Python 3.14、pandas 3.1、scikit-learn 1.9（开发环境，运行通过）
+依赖清单见 [requirements.txt](requirements.txt)。
 
-## 数据说明
+## 快速开始
 
-- `data/cache/counts.csv`：各分类每年的论文数统计
-- `data/cache/samples.csv`：分类模型使用的带摘要的论文样本
-- `data/cache/history.csv`：cs.CL 的论文缓存，用于演示增量更新
-- `data/raw/`：采集的原始样本，用于演示清洗
-- `mapping/category_map.csv`：分类代码与方向名称的对应表
-- 随项目提供的本地缓存采集于 2026 年 11 月 27 日（最新一篇论文提交于 11 月 25 日），raw 里的清洗演示样本也是当天采集的
-- 联网刷新会更新今年的统计数据，所以现场运行的数字可能比缓存里的略有增长
-- 统计口径、局限性与说明见 `main.ipynb`
+### 1. 获取项目
+
+~~~bash
+git clone https://github.com/Lynn-Alice/ai-research-analysis.git
+cd ai-research-analysis
+~~~
+
+也可以在 GitHub 页面下载 ZIP 压缩包并解压。
+
+### 2. 安装依赖
+
+使用 pip：
+
+~~~bash
+python -m pip install -r requirements.txt
+~~~
+
+也可以使用 Anaconda 创建环境后，在 Jupyter 中打开项目。
+
+### 3. 启动 Notebook
+
+~~~bash
+jupyter notebook
+~~~
+
+打开项目根目录下的 main.ipynb，按照单元格顺序运行。
+
+### 4. 选择数据模式
+
+在 main.ipynb 第一个代码单元格中：
+
+- **LIVE_REFRESH = True：** 联网刷新当前年度统计数据，并尝试增量更新论文缓存；联网失败时回退到本地缓存。
+- **LIVE_REFRESH = False：** 不访问网络，完全使用仓库内的本地缓存。
+- **DEMO_FAST_FAIL = True：** 演示模式下缩短联网等待，联网失败后尽快使用缓存。
+
+首次联网刷新所需时间取决于网络和 arXiv API 响应情况。
+
+## 项目结构
+
+~~~text
+ai-research-analysis/
+├── main.ipynb                  # 主流程与研究说明
+├── draft_experiments.ipynb     # 实验草稿
+├── config.py                   # 路径、分类与请求参数
+├── requirements.txt            # Python 依赖
+├── data/
+│   ├── raw/                    # 原始采集样本
+│   └── cache/                  # 统计、分类与增量更新缓存
+├── mapping/
+│   └── category_map.csv        # 分类代码与方向名称映射
+├── src/
+│   ├── fetcher.py              # 数据提取、分页、限速、重试与增量更新
+│   ├── cleaner.py              # 数据清洗
+│   ├── classifier.py           # 文本分类与模型评估
+│   ├── analyzer.py              # 统计分析
+│   └── visualizer.py           # 图表生成
+└── outputs/
+    └── figures/                # 导出的分析图表
+~~~
+
+## 数据文件说明
+
+| 文件 | 内容 |
+| --- | --- |
+| data/cache/counts.csv | 各分类逐年的论文数量及采集日期 |
+| data/cache/samples.csv | 分类模型使用的论文标题、摘要与标签样本 |
+| data/cache/history.csv | cs.CL 论文缓存，用于展示增量更新 |
+| data/raw/ | 用于演示数据清洗的原始采集样本 |
+| mapping/category_map.csv | arXiv 分类代码与中文方向名称的映射 |
+| outputs/figures/ | 趋势图、相关性热力图与混淆矩阵 |
+
+## 局限性与注意事项
+
+1. **数据范围有限：** 项目观察的是选定的 arXiv 分类，不代表所有 AI 研究成果，也不覆盖未在 arXiv 发布的论文。
+2. **分类不等于完整主题：** arXiv 主分类用于模型标签，一篇论文可能涉及多个方向。
+3. **样本选择会影响模型表现：** 分类样本经过方向平衡与年份筛选，不能直接代表各方向在真实论文总体中的比例。
+4. **年度数据并非始终完整：** 当前年度统计会随时间变化，缓存数据与实时刷新结果可能不同。
+5. **分类口径可能变化：** stat.ML 的历史数据存在明显口径变化，因此不纳入相关方向比较。
+6. **相关性不代表因果：** 年度占比之间的相关关系只能作为探索性线索。
+7. **模型结果具有适用边界：** 留一年验证用于观察跨年份泛化表现，但不能保证模型对未来论文或其他数据源同样有效。
+
+## English Summary
+
+**AI Research Analysis** explores research trends across selected artificial-intelligence-related categories on arXiv. It collects public paper metadata through the official arXiv API, cleans and caches the data, analyzes yearly publication counts and category shares, and experiments with TF-IDF-based text classification. The repository includes a reproducible Jupyter Notebook workflow, local datasets, analysis modules, and generated figures.
+
+The results are descriptive and exploratory. They are subject to category definitions, sampling choices, incomplete current-year data, and the limitations of metadata-based analysis.
+
+## 作者与许可
+
+本项目为个人研究与实践项目。许可证信息将在仓库正式发布前补充；在添加明确的开源许可证之前，请不要将本项目视为已授予任意使用、修改或再分发权限。
