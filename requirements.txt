@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
 # Supported dependency ranges; CI verifies the Python 3.13 environment.
-requests>=2.32,<3
+requests>=2.34.2,<3
 pandas>=2.2,<4
 numpy>=1.26,<3
 matplotlib>=3.8,<4
