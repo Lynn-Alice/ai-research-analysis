@@ -4,5 +4,5 @@
 -r requirements.txt
 
 # Test and notebook-execution tools
-pytest>=8.3,<10
+pytest>=9.2.0,<10
 nbconvert>=7.16,<8
