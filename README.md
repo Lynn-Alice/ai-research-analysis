@@ -1,6 +1,6 @@
 # AI 研究风向标
 
-**中文** / [Eng](README.en.md)
+**中文**｜[English](README.en.md)
 
 **AI Research Analysis** · 基于 arXiv 论文元数据的人工智能研究方向趋势分析与分类识别
 
