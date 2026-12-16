@@ -60,7 +60,7 @@ def update_readme(counts, history, category_map, refreshed_at):
     union_count = int(current.loc["UNION", "count"])
     table = "\n".join(rows)
 
-    section = f"""## 最新数据快照
+    section = f"""## 最新数据快照（Latest Data Snapshot）
 
 - **最近成功刷新：** {refreshed_at.strftime("%Y-%m-%d %H:%M UTC")}
 - **当前统计年份：** {year}（数据持续增长，尚未结束）
