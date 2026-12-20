@@ -5,4 +5,4 @@
 
 # Test and notebook-execution tools
 pytest>=8.3,<10
-nbconvert>=7.16,<8
+nbconvert>=7.18.0,<8
